@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill 模型训练与反思台</title>
+  <style>
+    body { font-family: Arial, "Microsoft YaHei", sans-serif; margin: 24px; line-height: 1.5; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; background: #fff; }
+    select, input[type="file"], input[type="text"], textarea { width: 100%; box-sizing: border-box; margin: 8px 0 12px; padding: 10px; }
+    button { margin: 0 12px 12px 0; padding: 10px 16px; cursor: pointer; }
+    pre { background: #f6f8fa; padding: 16px; border-radius: 8px; min-height: 140px; white-space: pre-wrap; overflow:auto; }
+    table { width:100%; border-collapse: collapse; }
+    th,td { border:1px solid #ddd; padding:8px; text-align:left; vertical-align: top; }
+    tr:hover { background:#fafafa; }
+    tr.selected { background:#eef6ff; }
+    .toolbar { display:flex; gap:12px; flex-wrap: wrap; align-items: end; }
+    .toolbar > div { flex:1; min-width: 220px; }
+    .small { color:#666; font-size: 13px; }
+    .section-title { margin-top: 0; }
+    .muted { color:#666; }
+    .mini-list { max-height: 280px; overflow:auto; }
+    @media (max-width: 980px) { .grid, .grid-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Skill 模型训练与反思台</h1>
+  <p>统一放入训练、离线反思、少量人工校验入口。前端仍保持简洁，只保留核心操作与监视视图。</p>
+  <p><a href="/index.html">返回检测台</a></p>
+
+  <div class="card">
+    <div class="toolbar">
+      <div>
+        <label>Skill</label>
+        <select id="skillSelect">
+          <option value="gaming">游戏</option>
+          <option value="trading_platform">交易平台</option>
+          <option value="social_platform">网络社交平台</option>
+        </select>
+      </div>
+      <div>
+        <label>导入数据集文件（.jsonl / .csv）</label>
+        <input id="datasetFile" type="file" accept=".jsonl,.csv" />
+      </div>
+    </div>
+    <button id="refreshBtn">刷新概览</button>
+    <button id="importBtn">导入数据集</button>
+    <button id="startBtn">开始训练</button>
+    <button id="reinforceBtn">加强训练</button>
+    <button id="resetModelBtn">重置模型</button>
+    <span class="small">训练参数统一放在后端配置文件中，前端不暴露复杂训练参数。</span>
+  </div>
+
+  <div class="grid" style="margin-top:16px;">
+    <div class="card">
+      <h3 class="section-title">训练样本列表</h3>
+      <div class="small">点击任意一条样本，可在右侧查看完整文本、上下文和标签。</div>
+      <div style="max-height:560px; overflow:auto; margin-top:12px;">
+        <table>
+          <thead>
+            <tr><th>来源</th><th>标签</th><th>文本摘要</th><th>有上下文</th></tr>
+          </thead>
+          <tbody id="itemsBody">
+            <tr><td colspan="4">加载中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">样本详情</h3>
+      <pre id="itemDetail">请先在左侧选择一条训练样本。</pre>
+      <h3>模型概览</h3>
+      <div id="models"></div>
+      <h3>训练任务状态</h3>
+      <pre id="jobStatus">加载中...</pre>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2 class="section-title">离线反思与少量人工校验</h2>
+    <div class="small">这里集中展示反思状态、Memory、训练资产和人工校验入口。</div>
+    <div style="margin-top:12px;">
+      <button id="refreshReflectionBtn">刷新反思状态</button>
+      <button id="runReflectionBtn">手动触发反思</button>
+      <button id="refreshReviewsBtn">刷新人工校验</button>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <h3 class="section-title">DeepSeek 反思配置</h3>
+      <div class="small">建议先配置 API Base、API Key、模型名，再触发离线反思。未配置时会自动回退到启发式反思。</div>
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <label>Provider</label>
+          <select id="reflectionProvider">
+            <option value="deepseek">DeepSeek</option>
+            <option value="heuristic">Heuristic Fallback</option>
+          </select>
+          <label>API Base</label>
+          <input id="reflectionApiBase" type="text" placeholder="https://api.deepseek.com" />
+          <label>Model</label>
+          <input id="reflectionModel" type="text" placeholder="deepseek-chat" />
+        </div>
+        <div>
+          <label>API Key</label>
+          <input id="reflectionApiKey" type="text" placeholder="填入 DeepSeek API Key" />
+          <label>单次最大样本数</label>
+          <input id="reflectionMaxCases" type="text" placeholder="12" />
+          <label>请求超时（秒）</label>
+          <input id="reflectionTimeout" type="text" placeholder="120" />
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <button id="saveReflectionConfigBtn">保存反思配置</button>
+        <span class="small muted">API Key 仅保存在本地 runtime/reflection/reflection_config.json 中。</span>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:12px;">
+      <div>
+        <h3>反思状态</h3>
+        <pre id="reflectionStatus">加载中...</pre>
+      </div>
+      <div>
+        <h3>选中对象详情</h3>
+        <pre id="reflectionDetail">请先在下方列表中选择 Memory、资产或人工校验记录。</pre>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:12px;">
+      <div class="card" style="padding:12px;">
+        <h3 class="section-title">Memory 最近记录</h3>
+        <div class="mini-list">
+          <table>
+            <thead><tr><th>Skill</th><th>原判定</th><th>文本</th></tr></thead>
+            <tbody id="memoryBody"><tr><td colspan="3">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="padding:12px;">
+        <h3 class="section-title">最新训练资产</h3>
+        <div class="mini-list">
+          <table>
+            <thead><tr><th>Skill</th><th>修正标签</th><th>根因</th></tr></thead>
+            <tbody id="assetsBody"><tr><td colspan="3">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="padding:12px;">
+        <h3 class="section-title">最新人工校验</h3>
+        <div class="mini-list">
+          <table>
+            <thead><tr><th>标签</th><th>备注</th><th>时间</th></tr></thead>
+            <tbody id="reviewsBody"><tr><td colspan="3">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <h3 class="section-title">人工校验提交</h3>
+      <div class="small">先点击上方“最新训练资产”中的某条资产，表单会自动带入 assetId / caseId。</div>
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <label>assetId</label>
+          <input id="reviewAssetId" type="text" placeholder="选择资产后自动填充" />
+          <label>caseId</label>
+          <input id="reviewCaseId" type="text" placeholder="选择资产后自动填充" />
+          <label>最终标签</label>
+          <select id="reviewLabel">
+            <option value="normal">normal</option>
+            <option value="insult">insult</option>
+            <option value="ad_spam">ad_spam</option>
+            <option value="pornography">pornography</option>
+            <option value="ideology">ideology</option>
+          </select>
+        </div>
+        <div>
+          <label>备注</label>
+          <textarea id="reviewNote" rows="7" placeholder="可填写判定依据或纠错说明"></textarea>
+          <button id="submitReviewBtn">提交人工校验</button>
+          <span class="small muted">用于少量高价值样本确认，不做大规模人工审核台。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const state = { selectedId: null, pollTimer: null, reflectionTimer: null, isRunning: false, selectedAsset: null };
+
+function selectedSkill() {
+  return document.getElementById('skillSelect').value || 'gaming';
+}
+
+async function loadReflectionConfig() {
+  const cfg = await getJson('/api/v1/reflection/config');
+  document.getElementById('reflectionProvider').value = cfg.provider || 'deepseek';
+  document.getElementById('reflectionApiBase').value = cfg.apiBase || 'https://api.deepseek.com';
+  document.getElementById('reflectionApiKey').value = cfg.apiKey || '';
+  document.getElementById('reflectionModel').value = cfg.model || 'deepseek-chat';
+  document.getElementById('reflectionMaxCases').value = String(cfg.maxCasesPerRun || 12);
+  document.getElementById('reflectionTimeout').value = String(cfg.requestTimeoutSeconds || 120);
+}
+
+async function saveReflectionConfig() {
+  const payload = {
+    enabled: true,
+    provider: document.getElementById('reflectionProvider').value,
+    apiBase: document.getElementById('reflectionApiBase').value.trim(),
+    apiKey: document.getElementById('reflectionApiKey').value.trim(),
+    model: document.getElementById('reflectionModel').value.trim(),
+    maxCasesPerRun: Number(document.getElementById('reflectionMaxCases').value || '12'),
+    requestTimeoutSeconds: Number(document.getElementById('reflectionTimeout').value || '120'),
+    temperature: 0.0
+  };
+  const data = await postJson('/api/v1/reflection/config', payload);
+  document.getElementById('reflectionDetail').textContent = JSON.stringify(data, null, 2);
+  await refreshReflectionSection();
+}
+
+async function getJson(url) {
+  const res = await fetch(url);
+  return await res.json();
+}
+
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+
+async function refreshOverview() {
+  const data = await getJson('/api/v1/training/overview');
+  const status = data.jobStatus || {};
+  state.isRunning = status.state === 'running';
+  document.getElementById('jobStatus').textContent = JSON.stringify(status, null, 2);
+  updateButtons();
+  const rows = (data.models || []).map(m => `<tr><td>${m.skill}</td><td>${m.trained}</td><td>${m.version}</td><td>${m.sampleCount}</td><td>${m.note}</td></tr>`).join('');
+  document.getElementById('models').innerHTML = `
+    <table>
+      <thead><tr><th>Skill</th><th>已训练</th><th>版本</th><th>样本数</th><th>说明</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+async function loadItems() {
+  const skill = selectedSkill();
+  const data = await getJson('/api/v1/training/items?skill=' + encodeURIComponent(skill));
+  const tbody = document.getElementById('itemsBody');
+  if (!data.items || data.items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4">当前 Skill 暂无训练样本。</td></tr>';
+    document.getElementById('itemDetail').textContent = '当前 Skill 暂无训练样本。';
+    return;
+  }
+  tbody.innerHTML = data.items.map(item => `
+    <tr data-id="${item.id}" class="${state.selectedId === item.id ? 'selected' : ''}">
+      <td>${escapeHtml(item.source || '')}</td>
+      <td>${escapeHtml(item.label || '')}</td>
+      <td>${escapeHtml(item.textPreview || '')}</td>
+      <td>${item.hasContext ? '是' : '否'}</td>
+    </tr>`).join('');
+
+  [...tbody.querySelectorAll('tr[data-id]')].forEach(tr => {
+    tr.addEventListener('click', async () => {
+      state.selectedId = tr.getAttribute('data-id');
+      await loadItemDetail(state.selectedId);
+      await loadItems();
+    });
+  });
+
+  if (!state.selectedId && data.items[0]) {
+    state.selectedId = data.items[0].id;
+    await loadItemDetail(state.selectedId);
+    await loadItems();
+  }
+}
+
+async function loadItemDetail(id) {
+  const skill = selectedSkill();
+  const data = await getJson('/api/v1/training/items/' + encodeURIComponent(id) + '?skill=' + encodeURIComponent(skill));
+  document.getElementById('itemDetail').textContent = data ? JSON.stringify(data, null, 2) : '未找到样本详情。';
+}
+
+async function importDataset() {
+  const fileInput = document.getElementById('datasetFile');
+  if (!fileInput.files || !fileInput.files[0]) {
+    alert('请先选择要导入的数据集文件。');
+    return;
+  }
+  const fd = new FormData();
+  fd.append('file', fileInput.files[0]);
+  const res = await fetch('/api/v1/training/import?skill=' + encodeURIComponent(selectedSkill()), {
+    method: 'POST', body: fd
+  });
+  const data = await res.json();
+  document.getElementById('jobStatus').textContent = JSON.stringify(data, null, 2);
+  fileInput.value = '';
+  await refreshOverview();
+  await loadItems();
+}
+
+async function startTrain(resetBeforeTrain) {
+  const data = await postJson('/api/v1/training/start', { skill: selectedSkill(), resetBeforeTrain });
+  document.getElementById('jobStatus').textContent = JSON.stringify(data, null, 2);
+  await refreshOverview();
+  startPolling();
+}
+
+async function reinforce() {
+  const data = await postJson('/api/v1/training/reinforce', { skill: selectedSkill(), resetBeforeTrain: false });
+  document.getElementById('jobStatus').textContent = JSON.stringify(data, null, 2);
+  await refreshOverview();
+  startPolling();
+}
+
+async function resetModel() {
+  const data = await postJson('/api/v1/training/reset', { skill: selectedSkill(), clearAssets: false });
+  document.getElementById('jobStatus').textContent = JSON.stringify(data, null, 2);
+  state.selectedId = null;
+  stopPolling();
+  await refreshOverview();
+  await loadItems();
+}
+
+async function refreshReflectionSection() {
+  const [status, memory, assets, reviews] = await Promise.all([
+    getJson('/api/v1/reflection/status'),
+    getJson('/api/v1/reflection/memory?limit=20'),
+    getJson('/api/v1/reflection/assets?limit=20'),
+    getJson('/api/v1/human-review/latest?limit=20')
+  ]);
+  document.getElementById('reflectionStatus').textContent = JSON.stringify(status, null, 2);
+  renderMemory(memory || []);
+  renderAssets(assets || []);
+  renderReviews(reviews || []);
+}
+
+function renderMemory(items) {
+  const body = document.getElementById('memoryBody');
+  if (!items.length) {
+    body.innerHTML = '<tr><td colspan="3">暂无 Memory 记录。</td></tr>';
+    return;
+  }
+  body.innerHTML = items.map((item, idx) => `
+    <tr data-type="memory" data-index="${idx}">
+      <td>${escapeHtml(item.skill || '')}</td>
+      <td>${escapeHtml(item.originalDecision || '')}</td>
+      <td>${escapeHtml(shorten(item.text || '', 22))}</td>
+    </tr>`).join('');
+  [...body.querySelectorAll('tr[data-index]')].forEach(tr => {
+    tr.addEventListener('click', () => {
+      const idx = Number(tr.getAttribute('data-index'));
+      document.getElementById('reflectionDetail').textContent = JSON.stringify(items[idx], null, 2);
+    });
+  });
+}
+
+function renderAssets(items) {
+  const body = document.getElementById('assetsBody');
+  if (!items.length) {
+    body.innerHTML = '<tr><td colspan="3">暂无训练资产。</td></tr>';
+    return;
+  }
+  body.innerHTML = items.map((item, idx) => `
+    <tr data-type="asset" data-index="${idx}">
+      <td>${escapeHtml(item.skill || '')}</td>
+      <td>${escapeHtml(item.correctedLabel || '')}</td>
+      <td>${escapeHtml(shorten(item.rootCause || '', 20))}</td>
+    </tr>`).join('');
+  [...body.querySelectorAll('tr[data-index]')].forEach(tr => {
+    tr.addEventListener('click', () => {
+      const idx = Number(tr.getAttribute('data-index'));
+      state.selectedAsset = items[idx];
+      document.getElementById('reflectionDetail').textContent = JSON.stringify(items[idx], null, 2);
+      document.getElementById('reviewAssetId').value = items[idx].assetId || '';
+      document.getElementById('reviewCaseId').value = items[idx].caseId || '';
+      if (items[idx].correctedLabel) {
+        document.getElementById('reviewLabel').value = items[idx].correctedLabel;
+      }
+    });
+  });
+}
+
+function renderReviews(items) {
+  const body = document.getElementById('reviewsBody');
+  if (!items.length) {
+    body.innerHTML = '<tr><td colspan="3">暂无人工校验记录。</td></tr>';
+    return;
+  }
+  body.innerHTML = items.map((item, idx) => `
+    <tr data-type="review" data-index="${idx}">
+      <td>${escapeHtml(item.finalLabel || '')}</td>
+      <td>${escapeHtml(shorten(item.note || '', 20))}</td>
+      <td>${escapeHtml(shorten(item.createdAt || '', 19))}</td>
+    </tr>`).join('');
+  [...body.querySelectorAll('tr[data-index]')].forEach(tr => {
+    tr.addEventListener('click', () => {
+      const idx = Number(tr.getAttribute('data-index'));
+      document.getElementById('reflectionDetail').textContent = JSON.stringify(items[idx], null, 2);
+    });
+  });
+}
+
+async function runReflection() {
+  const data = await postJson('/api/v1/reflection/run', {});
+  document.getElementById('reflectionDetail').textContent = JSON.stringify(data, null, 2);
+  await refreshReflectionSection();
+}
+
+async function submitHumanReview() {
+  const assetId = document.getElementById('reviewAssetId').value.trim();
+  const caseId = document.getElementById('reviewCaseId').value.trim();
+  const finalLabel = document.getElementById('reviewLabel').value;
+  const note = document.getElementById('reviewNote').value.trim();
+  if (!assetId || !caseId) {
+    alert('请先在“最新训练资产”中选中一条资产，自动带入 assetId 和 caseId。');
+    return;
+  }
+  const data = await postJson('/api/v1/human-review/submit', { assetId, caseId, finalLabel, note });
+  document.getElementById('reflectionDetail').textContent = JSON.stringify(data, null, 2);
+  document.getElementById('reviewNote').value = '';
+  await refreshReflectionSection();
+}
+
+function updateButtons() {
+  const disabled = state.isRunning;
+  ['importBtn','startBtn','reinforceBtn','resetModelBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = disabled;
+  });
+  document.getElementById('refreshBtn').disabled = false;
+  document.getElementById('runReflectionBtn').disabled = false;
+  document.getElementById('refreshReflectionBtn').disabled = false;
+}
+
+async function pollTrainingStatus() {
+  try {
+    const status = await getJson('/api/v1/training/status');
+    state.isRunning = status.state === 'running';
+    document.getElementById('jobStatus').textContent = JSON.stringify(status, null, 2);
+    updateButtons();
+    if (!state.isRunning) {
+      await refreshOverview();
+    }
+  } catch (e) {
+    document.getElementById('jobStatus').textContent = '状态轮询失败: ' + e;
+  }
+}
+
+async function pollReflectionStatus() {
+  try {
+    const status = await getJson('/api/v1/reflection/status');
+    document.getElementById('reflectionStatus').textContent = JSON.stringify(status, null, 2);
+  } catch (e) {
+    document.getElementById('reflectionStatus').textContent = '反思状态轮询失败: ' + e;
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  state.pollTimer = setInterval(pollTrainingStatus, 1200);
+}
+
+function startReflectionPolling() {
+  stopReflectionPolling();
+  state.reflectionTimer = setInterval(pollReflectionStatus, 3000);
+}
+
+function stopPolling() {
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
+  }
+}
+
+function stopReflectionPolling() {
+  if (state.reflectionTimer) {
+    clearInterval(state.reflectionTimer);
+    state.reflectionTimer = null;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function shorten(text, max) {
+  const str = String(text || '');
+  return str.length > max ? str.slice(0, max) + '…' : str;
+}
+
+document.getElementById('refreshBtn').addEventListener('click', async () => {
+  await refreshOverview();
+  await loadItems();
+});
+document.getElementById('importBtn').addEventListener('click', importDataset);
+document.getElementById('startBtn').addEventListener('click', () => startTrain(false));
+document.getElementById('reinforceBtn').addEventListener('click', reinforce);
+document.getElementById('resetModelBtn').addEventListener('click', resetModel);
+document.getElementById('skillSelect').addEventListener('change', async () => {
+  state.selectedId = null;
+  await loadItems();
+});
+document.getElementById('refreshReflectionBtn').addEventListener('click', refreshReflectionSection);
+document.getElementById('runReflectionBtn').addEventListener('click', runReflection);
+document.getElementById('saveReflectionConfigBtn').addEventListener('click', saveReflectionConfig);
+document.getElementById('refreshReviewsBtn').addEventListener('click', refreshReflectionSection);
+document.getElementById('submitReviewBtn').addEventListener('click', submitHumanReview);
+
+(async function init() {
+  await refreshOverview();
+  await loadItems();
+  await loadReflectionConfig();
+  await refreshReflectionSection();
+  startPolling();
+  startReflectionPolling();
+})();
+</script>
+</body>
+</html>

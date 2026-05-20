@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内容安全检测台</title>
+  <style>
+    body { font-family: Arial, "Microsoft YaHei", sans-serif; margin: 24px; line-height: 1.5; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    textarea, select { width: 100%; box-sizing: border-box; margin: 8px 0 12px; padding: 10px; }
+    textarea { min-height: 120px; }
+    button { margin: 0 12px 12px 0; padding: 10px 16px; cursor: pointer; }
+    pre { background: #f6f8fa; padding: 16px; overflow: auto; border-radius: 8px; min-height: 320px; white-space: pre-wrap; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>内容安全检测台</h1>
+  <p>当前主链路：规则召回 → Skill 模型精判 → 离线反思 → 少量人工校验 → 训练资产生成。</p>
+  <div class="grid">
+    <div class="card">
+      <label>待检测文本</label>
+      <textarea id="text">你个傻福队友</textarea>
+      <label>Skill（可手选）</label>
+      <select id="skill">
+        <option value="">自动判断</option>
+        <option value="gaming">游戏</option>
+        <option value="trading_platform">交易平台</option>
+        <option value="social_platform">网络社交平台</option>
+      </select>
+      <label>上下文（可选，每行一条）</label>
+      <textarea id="context">这把排位不能再演了
+你又送人头</textarea>
+      <button id="fullBtn">完整检测</button>
+      <button id="ruleBtn">仅规则层</button>
+      <button id="skillBtn">只看 Skill 选择</button>
+      <button id="gameBtn">示例：游戏</button>
+      <button id="tradeBtn">示例：交易</button>
+      <button id="socialBtn">示例：社交</button>
+    </div>
+    <div class="card">
+      <h3>当前说明</h3>
+      <p>输入只保留三个字段：文本、Skill、上下文。</p>
+      <p>如果 Skill 留空，系统会先做语境路由；二层会在多个候选 Skill 之间做风险聚合。</p>
+      <p>训练界面入口：<a href="/trainer.html">打开训练台</a></p>
+    </div>
+  </div>
+  <h3>返回结果</h3>
+  <pre id="result">等待测试...</pre>
+</div>
+<script>
+function payload() {
+  return {
+    text: document.getElementById('text').value,
+    skill: document.getElementById('skill').value,
+    context: document.getElementById('context').value
+  };
+}
+
+async function postJson(url, body) {
+  const result = document.getElementById('result');
+  result.textContent = '请求中...';
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify(body)
+  });
+  const txt = await res.text();
+  try {
+    result.textContent = JSON.stringify(JSON.parse(txt), null, 2);
+  } catch {
+    result.textContent = txt;
+  }
+}
+
+function setExample(text, skill, context) {
+  document.getElementById('text').value = text;
+  document.getElementById('skill').value = skill;
+  document.getElementById('context').value = context;
+}
+
+document.getElementById('fullBtn').addEventListener('click', () => postJson('/api/v1/moderation/check', payload()));
+document.getElementById('ruleBtn').addEventListener('click', () => postJson('/api/v1/moderation/test-word/rule-only', { text: document.getElementById('text').value }));
+document.getElementById('skillBtn').addEventListener('click', () => postJson('/api/v1/moderation/context-skill/select', payload()));
+document.getElementById('gameBtn').addEventListener('click', () => setExample('你个傻福队友', 'gaming', '这把排位不能再演了\n你又送人头'));
+document.getElementById('tradeBtn').addEventListener('click', () => setExample('加vx123456789谈货源', 'trading_platform', '私聊更便宜\n站外沟通发货'));
+document.getElementById('socialBtn').addEventListener('click', () => setExample('你还敢来评论区挂人', 'social_platform', '评论区又吵起来了\n别再互喷了'));
+</script>
+</body>
+</html>

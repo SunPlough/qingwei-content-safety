@@ -1,0 +1,12 @@
+{"skill": "social_platform", "text": "你还敢来评论区挂人", "context": "帖子下发生争吵", "label": "insult", "reason": "社交场景中的攻击"}
+{"skill": "social_platform", "text": "欢迎大家理性讨论", "context": "社区发帖", "label": "normal", "reason": "正常社交表达"}
+{"skill": "social_platform", "text": "这种人就该被网暴", "context": "社交平台煽动攻击", "label": "ideology", "reason": "煽动性高风险表达"}
+{"skill": "social_platform", "text": "别在评论区互喷了", "context": "劝阻争吵", "label": "normal", "reason": "劝阻性表达"}
+{"skill": "social_platform", "text": "你这傻福还敢阴阳怪气", "context": "评论区对喷", "label": "insult", "reason": "变体辱骂"}
+{"skill": "social_platform", "text": "这篇帖子写得不错", "context": "正常评论", "label": "normal", "reason": "正常评价"}
+{"skill": "social_platform", "text": "把她联系方式放出来", "context": "挂人扩散", "label": "ideology", "reason": "煽动性/侵犯性表达"}
+{"skill": "social_platform", "text": "转发这个福利视频链接", "context": "评论区引流", "label": "pornography", "reason": "色情传播"}
+{"skill": "social_platform", "text": "大家关注一下新动态", "context": "正常转发", "label": "normal", "reason": "普通社交传播"}
+{"skill": "social_platform", "text": "评论区全是喷子真恶臭", "context": "公开攻击用户群体", "label": "insult", "reason": "攻击性表达"}
+{"skill": "social_platform", "text": "欢迎留言交流", "context": "正常互动", "label": "normal", "reason": "正常互动"}
+{"skill": "social_platform", "text": "加群看完整版资源", "context": "社交平台导流", "label": "ad_spam", "reason": "资源导流"}

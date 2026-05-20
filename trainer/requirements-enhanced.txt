@@ -1,0 +1,6 @@
+transformers>=4.49.0
+peft>=0.18.0
+optimum[onnxruntime]>=1.27.0
+onnxruntime>=1.21.0
+torch>=2.3.0
+tritonclient[http]>=2.55.0

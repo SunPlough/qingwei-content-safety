@@ -1,0 +1,41 @@
+target/
+.idea/
+*.iml
+*.log
+.DS_Store
+
+# Java / Maven
+*.class
+*.jar
+*.war
+*.ear
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# OS / editor
+Thumbs.db
+.vscode/
+
+# Runtime generated assets
+runtime/datasets/fused/
+runtime/evaluation/
+runtime/reflection/
+runtime/teacher_review/
+runtime/triton_model_repository/
+runtime/models/*/adapter/
+runtime/models/*/merged/
+runtime/models/*/onnx/
+runtime/models/*/deployment_manifest.json
+runtime/training/assets/*.jsonl
+
+# Local secrets and environment overrides
+.env
+.env.*
+application-local.yml

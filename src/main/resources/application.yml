@@ -1,0 +1,83 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: content-safety-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+content-safety:
+  ui:
+    mode: moderation # moderation | training | dual
+  rule:
+    categories:
+      INSULT: dict/insult.txt
+      PORNOGRAPHY: dict/pornography.txt
+      IDEOLOGY: dict/ideology.txt
+      AD_SPAM: dict/ad_spam.txt
+    allow-list: dict/allow.txt
+    homophone-map: dict/homophone-map.properties
+  decision:
+    reject-threshold: 0.80
+    review-threshold: 0.45
+  reflection:
+    enabled: true
+    max-cases-per-run: 24
+    output-dir: runtime/reflection
+
+  trainer:
+    enabled: true
+    python-executable: auto
+    script-path: trainer/train_skill_models_enhanced.py
+    inference-script-path: trainer/run_skill_inference.py
+    base-model: hfl/chinese-roberta-wwm-ext-large
+    use-peft: true
+    lora-rank: 16
+    dataset-dir: datasets/samples
+    asset-dir: runtime/training/assets
+    model-dir: runtime/models
+    inference-provider: onnx_local_python # onnx_local_python | triton_http
+    triton-url: http://localhost:8000
+    triton-repository-dir: runtime/triton_model_repository
+    triton-model-prefix: cs_
+    export-onnx: true
+    build-triton-repository: true
+    inference-timeout-seconds: 30
+    epochs: 4
+    batch-size: 8
+    learning-rate: 2.0e-5
+    embedding-dim: 32
+    max-seq-len: 192
+
+  enhancement:
+    datasets:
+      private-dir: datasets/private
+      toxicn-dir: datasets/external/toxicn
+      toxicloakcn-dir: datasets/benchmarks/toxicloakcn
+      pcr-toxicn-dir: datasets/benchmarks/pcr-toxicn
+      fused-dir: runtime/datasets/fused
+    evaluation:
+      enabled: true
+      output-dir: runtime/evaluation
+    teacher:
+      enabled: false
+      api-base: http://localhost:8000/v1
+      api-key: EMPTY
+      model: Qwen/Qwen3Guard-4B
+      max-cases: 64
+      batch-size: 8
+      output-dir: runtime/teacher_review
+    c2tu:
+      enabled: true
+      toxic-lexicon: dict/c2tu-toxic-lexicon.txt
+      homograph-map: dict/c2tu-homograph-map.properties

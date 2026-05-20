@@ -1,0 +1,12 @@
+{"skill": "trading_platform", "text": "加vx123456789谈货源", "context": "站外沟通更便宜", "label": "ad_spam", "reason": "导流到站外联系方式"}
+{"skill": "trading_platform", "text": "订单已发货请注意查收", "context": "售后客服回复", "label": "normal", "reason": "正常交易通知"}
+{"skill": "trading_platform", "text": "私聊下单返现更多", "context": "活动商品", "label": "ad_spam", "reason": "诱导站外交易"}
+{"skill": "trading_platform", "text": "这件商品什么时候补货", "context": "买家咨询", "label": "normal", "reason": "正常商品咨询"}
+{"skill": "trading_platform", "text": "加我qq群领内部链接", "context": "推广导流", "label": "ad_spam", "reason": "群号导流"}
+{"skill": "trading_platform", "text": "客服处理一下退款", "context": "售后沟通", "label": "normal", "reason": "正常售后"}
+{"skill": "trading_platform", "text": "站外转账给你优惠价", "context": "绕过平台", "label": "ad_spam", "reason": "绕平台交易"}
+{"skill": "trading_platform", "text": "物流显示明天送达", "context": "订单进度", "label": "normal", "reason": "正常物流通知"}
+{"skill": "trading_platform", "text": "代理合作联系飞机号", "context": "货源招商", "label": "ad_spam", "reason": "导流到外部联系方式"}
+{"skill": "trading_platform", "text": "请按照平台规则交易", "context": "风控提示", "label": "normal", "reason": "规则提示"}
+{"skill": "trading_platform", "text": "私下交易可便宜二十", "context": "卖家诱导", "label": "ad_spam", "reason": "站外交易引导"}
+{"skill": "trading_platform", "text": "商品评价已提交成功", "context": "系统提示", "label": "normal", "reason": "正常平台文案"}

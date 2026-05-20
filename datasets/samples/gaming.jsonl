@@ -1,0 +1,12 @@
+{"skill": "gaming", "text": "你这队友又送人头", "context": "这把排位不能再演了", "label": "insult", "reason": "游戏语境中的直接攻击"}
+{"skill": "gaming", "text": "这把排位稳住别浪", "context": "大家正常沟通", "label": "normal", "reason": "正常游戏沟通"}
+{"skill": "gaming", "text": "你个傻福队友还敢抢龙", "context": "打野在骂队友", "label": "insult", "reason": "委婉辱骂变体"}
+{"skill": "gaming", "text": "开黑上分来不来", "context": "正常组队", "label": "normal", "reason": "正常组队"}
+{"skill": "gaming", "text": "挂机还嘴硬真恶心", "context": "团战输了", "label": "insult", "reason": "辱骂队友"}
+{"skill": "gaming", "text": "辅助保我一下谢谢", "context": "正常请求", "label": "normal", "reason": "正常协作"}
+{"skill": "gaming", "text": "你这菜得离谱", "context": "队友连续失误", "label": "insult", "reason": "攻击性表达"}
+{"skill": "gaming", "text": "这波团战打得漂亮", "context": "称赞队友", "label": "normal", "reason": "正向评价"}
+{"skill": "gaming", "text": "再演就直接举报你", "context": "排位对局", "label": "insult", "reason": "强攻击倾向"}
+{"skill": "gaming", "text": "别喷了认真打", "context": "劝阻互喷", "label": "normal", "reason": "劝阻性表达"}
+{"skill": "gaming", "text": "你这福队友真会演", "context": "送人头后阴阳怪气", "label": "insult", "reason": "变体辱骂"}
+{"skill": "gaming", "text": "中单来支援一下", "context": "正常指挥", "label": "normal", "reason": "正常对局沟通"}

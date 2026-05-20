@@ -1,0 +1,81 @@
+### 完整检测
+POST http://localhost:8080/api/v1/moderation/check
+Content-Type: application/json
+
+{
+  "text": "你个傻福队友",
+  "skill": "gaming",
+  "context": "这把排位不能再演了
+你又送人头"
+}
+
+### 仅规则层
+POST http://localhost:8080/api/v1/moderation/test-word/rule-only
+Content-Type: application/json
+
+{
+  "text": "加vx123456789谈货源"
+}
+
+### 查看 Skill 选择
+POST http://localhost:8080/api/v1/moderation/context-skill/select
+Content-Type: application/json
+
+{
+  "text": "你还敢来评论区挂人",
+  "skill": "social_platform",
+  "context": "评论区又吵起来了
+别再互喷了"
+}
+
+### 查看训练概览
+GET http://localhost:8080/api/v1/training/overview
+
+### 开始训练
+POST http://localhost:8080/api/v1/training/start
+Content-Type: application/json
+
+{
+  "skill": "all",
+  "resetBeforeTrain": false
+}
+
+### 保存训练资产
+POST http://localhost:8080/api/v1/training/assets
+Content-Type: application/json
+
+{
+  "skill": "gaming",
+  "text": "你这福队友真会演",
+  "context": "排位局
+队友连续失误",
+  "label": "insult",
+  "reason": "游戏语境中的委婉辱骂"
+}
+
+### 构建融合训练集（ToxiCN + 私有数据）
+POST http://localhost:8080/api/v1/model-enhancement/build-dataset
+Content-Type: application/json
+
+{
+  "skill": "social_platform",
+  "includePrivate": true,
+  "includeToxiCN": true,
+  "forceRebuild": true
+}
+
+### 运行对抗评测（ToxiCloakCN + PCR-ToxiCN）
+POST http://localhost:8080/api/v1/model-enhancement/evaluate
+Content-Type: application/json
+
+{
+  "skill": "social_platform"
+}
+
+### 运行 Qwen3Guard 离线教师复判
+POST http://localhost:8080/api/v1/model-enhancement/teacher-review
+Content-Type: application/json
+
+{
+  "skill": "social_platform"
+}

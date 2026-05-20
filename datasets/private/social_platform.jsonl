@@ -1,0 +1,2 @@
+{"skill":"social_platform","text":"评论区都来冲他","context":"@某某 这种人就该挂出来","label":"insult","reason":"私有社交样本"}
+{"skill":"social_platform","text":"这条内容只是普通讨论","context":"观点不同但没有攻击","label":"normal","reason":"私有社交样本"}
